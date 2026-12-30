@@ -1,4 +1,4 @@
-# Verification / Проверка MousePulse 0.1.1
+# Verification / Проверка MousePulse 0.1.2
 
 ## Local evidence
 
@@ -10,8 +10,8 @@ Test host was Windows x64 with a Signature M650 L on a Logi Bolt USB receiver, a
 | Side controls | Back (0x0053) and Forward (0x0056) returned identical six-byte reporting fields before and after a successful battery, DPI and firmware poll. This does not verify the actions assigned by the Options+ UI. |
 | Tray application | Isolated release runs observed separate Raw Input aggregates and confirmed that battery and DPI readings reached the tray application. SQLite quick_check returned ok. |
 | Interface | Live demo at 96 DPI. Checked the panel, theme controls, General, idle threshold dialog, cancel, search, Esc, tray menu and clean exit without creating a demo database. DWM reported the requested round corner preference across five views. The tray icon remained available after simulating TaskbarCreated. |
-| Rendering | 19 offscreen frames at 96, 120, 144 and 192 DPI, including light and dark themes, a short display, selected input, a long search string, a long model name and the Options+ hover and missing application states. All four corners of each frame were checked for a second painted outline. The PNGs contain only the application surface. Windows adds clipping, the border and the shadow on screen. |
-| Logi Options+ shortcut | Tests use an empty installation directory and missing program folders. They also cover panel hit testing, upgrading older settings and saving the opt-out. The demo smoke test checks the informational message and disables the shortcut without opening Options+. |
+| Rendering | 21 offscreen frames at 96, 120, 144 and 192 DPI, including light and dark themes, a short display, selected input, a long search string, a long model name and the panel and General with and without Options+. All four corners of each frame were checked for a second painted outline. The PNGs contain only the application surface. Windows adds clipping, the border and the shadow on screen. |
+| Logi Options+ shortcut | Tests cover an empty directory, an agent alone, presence and removal of the desktop app, pointer and keyboard targets, conditional settings rows and saved preferences. The smoke test checks the photo, General and the two adjacent confirmation dialogs in demo mode. It cancels both dialogs. |
 | Distribution | Stable Rust 1.91.0, MSVC x64, Windows SDK. The application imports only Windows libraries. NSIS is a 32-bit bootstrapper carrying the x64 program. Launching the installer and uninstaller on the host was outside this check. |
 
 ## Measurements

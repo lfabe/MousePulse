@@ -26,7 +26,7 @@ Extract **MousePulse-portable-x64.zip** and run **MousePulse.exe**. The executab
 
 Click the mouse image in the panel or select it with Tab and press Enter. A highlight and arrow indicate the shortcut. To disable it, turn off **Settings → General → Open Logi Options+ on image click**. The preference applies to all mice and survives restarts.
 
-MousePulse checks the standard installation folders only when you activate the shortcut. If it cannot find Logi Options+, a note appears in the panel and tracking continues. Demo mode never starts external applications.
+If MousePulse cannot find Logi Options+ in the standard installation folders, the image is inactive and the switch is hidden. Reopen the panel or General after installing or removing Logi Options+. MousePulse remembers your preference across reinstalls. Demo mode never starts external applications.
 
 ## Customize the panel and tooltip
 

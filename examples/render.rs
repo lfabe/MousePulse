@@ -113,9 +113,11 @@ fn main() {
     v.hot = Some(Action::OpenLogiOptions);
     save("panel-logi", &v, 96, 720);
     v.hot = None;
-    v.logi_notice = "Logi Options+ не найдена на этом ПК".into();
-    save("panel-missing", &v, 96, 720);
+    v.logi_notice = "Запуск Logi Options+ отключён в демо".into();
+    save("panel-demo-notice", &v, 96, 720);
     v.logi_notice.clear();
+    v.open_logi_options = false;
+    save("panel-no-logi", &v, 96, 720);
     v.page = Page::Tip;
     save("tip", &v, 192, 720);
     let long_name = View {
@@ -179,6 +181,8 @@ fn main() {
         ("Clear history".into(), Control::Delete),
     ];
     save("general", &v, 144, 720);
+    v.options.remove(7);
+    save("general-no-logi", &v, 144, 720);
     v.page = Page::Menu;
     v.options = vec![
         ("Logitech M650 L".into(), Control::Mouse(true)),

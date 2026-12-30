@@ -397,7 +397,7 @@ mod tests {
         assert_eq!(panel.hit(76, 190), None);
         assert_eq!(panel.hit(76, 42), None);
         assert_eq!(panel.hit(330, 26), Some(Action::Settings));
-        v.logi_notice = "Logi Options+ not found".into();
+        v.logi_notice = "Demo mode".into();
         let notice = measure(&v, 640);
         assert_eq!(notice.height, panel.height + 36);
         assert_eq!(notice.top, panel.top + 36);

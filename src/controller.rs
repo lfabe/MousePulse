@@ -15,6 +15,7 @@ pub enum Prompt {
 #[derive(Default)]
 pub struct Ui {
     pub renderer: draw::Renderer,
+    pub logi_app: Option<std::path::PathBuf>,
     pub border: Option<u32>,
     pub v: View,
     pub layout: Layout,
@@ -104,23 +105,26 @@ impl App {
                 t("Предупреждения", "Low battery alerts"),
                 Control::Text(alerts),
             ),
-            (
+        ];
+        if self.ui.logi_app.is_some() {
+            v.options.push((
                 t(
                     "Открывать Logi Options+ по клику на фото",
                     "Open Logi Options+ on image click",
                 ),
                 Control::Switch(s.open_logi_options),
-            ),
-            (t("Очистить историю", "Clear history"), Control::Delete),
-        ];
+            ));
+        }
         if let Some(d) = d.filter(|d| d.battery_supported && !d.shared) {
             let title = if d.rechargeable {
                 t("Зарядил аккумулятор", "Charged battery")
             } else {
                 t("Заменил батарейку", "Replaced battery")
             };
-            v.options.insert(8, (title, Control::Navigate));
+            v.options.push((title, Control::Navigate));
         }
+        v.options
+            .push((t("Очистить историю", "Clear history"), Control::Delete));
     }
     fn menu(&mut self) {
         let v = &mut self.ui.v;
@@ -171,7 +175,10 @@ impl App {
             d.name.clone()
         };
         v.m650 = d.name.contains("M650 L");
-        v.open_logi_options = s.open_logi_options && !d.name.is_empty();
+        v.open_logi_options = v.page == Page::Panel
+            && self.ui.logi_app.is_some()
+            && s.open_logi_options
+            && !d.name.is_empty();
         v.connected = d.connected;
         v.connection = catalog::connection(d, ru, now);
         if s.paused {
@@ -399,8 +406,10 @@ impl App {
             }
             5 => self.ask(hwnd, Prompt::Dpi),
             6 => self.ask(hwnd, Prompt::Warnings),
-            7 => s.open_logi_options = !s.open_logi_options,
             _ => match self.ui.v.options.get(i).map(|row| &row.1) {
+                Some(Control::Switch(_)) if i == 7 && self.ui.logi_app.is_some() => {
+                    s.open_logi_options = !s.open_logi_options
+                }
                 Some(Control::Navigate) => self.ask(hwnd, Prompt::Replace),
                 Some(Control::Delete) => self.ask(hwnd, Prompt::Clear),
                 _ => {}
@@ -415,31 +424,33 @@ impl App {
         let d = self.state.devices.get_mut(&s.primary);
         match action {
             OpenLogiOptions => {
+                let Some(exe) = self.ui.logi_app.as_deref() else {
+                    return;
+                };
                 if v.page == Page::Panel && v.open_logi_options && s.open_logi_options {
                     let ru = v.ru;
-                    v.logi_notice = if self.store.is_none() {
-                        label(
+                    let demo = self.store.is_none();
+                    v.logi_notice = match logi::launch(exe, demo) {
+                        Ok(()) if demo => label(
                             ru,
                             "Запуск Logi Options+ отключён в демо",
                             "Logi Options+ is disabled in demo mode",
-                        )
-                    } else {
-                        match logi::launch() {
-                            Ok(()) => {
-                                self.hide(hwnd);
-                                return;
-                            }
-                            Err(e) if e.kind() == std::io::ErrorKind::NotFound => label(
-                                ru,
-                                "Logi Options+ не найдена на этом ПК",
-                                "Logi Options+ was not found on this PC",
-                            ),
-                            Err(_) => label(
-                                ru,
-                                "Не удалось открыть Logi Options+",
-                                "Could not open Logi Options+",
-                            ),
+                        ),
+                        Ok(()) => {
+                            self.hide(hwnd);
+                            return;
                         }
+                        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                            self.ui.logi_app = None;
+                            v.hot = None;
+                            v.focus = None;
+                            String::new()
+                        }
+                        Err(_) => label(
+                            ru,
+                            "Не удалось открыть Logi Options+",
+                            "Could not open Logi Options+",
+                        ),
                     };
                     self.position(hwnd);
                 }
@@ -631,6 +642,58 @@ impl App {
         self.position(hwnd)
     }
 }
+#[test]
+fn logi_visibility_respects_availability_and_saved_preference() {
+    let mut app = App {
+        state: State::demo(1_790_000_000_000),
+        ..Default::default()
+    };
+    for (available, enabled) in [
+        (false, true),
+        (true, true),
+        (true, false),
+        (false, false),
+        (true, false),
+    ] {
+        app.ui.logi_app = available.then(|| "logioptionsplus.exe".into());
+        app.state.settings.open_logi_options = enabled;
+        app.ui.v.page = Page::Panel;
+        app.refresh_view();
+        let panel = layout::measure(&app.ui.v, 640);
+        let expected = (available && enabled).then_some(Action::OpenLogiOptions);
+        assert_eq!(panel.hit(75, 120), expected);
+        assert_eq!(
+            panel
+                .hits
+                .iter()
+                .any(|h| h.action == Action::OpenLogiOptions),
+            expected.is_some()
+        );
+        app.ui.v.page = Page::General;
+        app.refresh_view();
+        let rows = &app.ui.v.options;
+        if available {
+            assert_eq!(rows[7].1, Control::Switch(enabled));
+        } else {
+            assert!(!rows
+                .iter()
+                .any(|(label, _)| label.contains("Logi Options+")));
+        }
+        let next = 7 + usize::from(available);
+        assert_eq!(rows[next].1, Control::Navigate);
+        assert_eq!(rows[next + 1].1, Control::Delete);
+        assert_eq!(app.state.settings.open_logi_options, enabled);
+    }
+}
+
+#[test]
+fn no_options_or_battery_keeps_clear_history_in_the_last_row() {
+    let mut app = App::default();
+    app.general();
+    assert_eq!(app.ui.v.options.len(), 8);
+    assert_eq!(app.ui.v.options[7].1, Control::Delete);
+}
+
 #[test]
 fn theme_policy() {
     for system in [true, false] {

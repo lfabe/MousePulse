@@ -106,6 +106,11 @@ impl App {
     }
     pub fn show(&mut self, hwnd: HWND, page: Page) {
         let tip = page == Page::Tip;
+        if (page == Page::Panel && self.state.settings.open_logi_options)
+            || (page == Page::General && !self.ui.more)
+        {
+            self.ui.logi_app = logi::find();
+        }
         self.ui.v.page = page;
         self.ui.v.logi_notice.clear();
         self.ui.v.focus = None;

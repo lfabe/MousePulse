@@ -4,6 +4,7 @@
 param(
     [string]$Exe = "$PSScriptRoot/../target/release/mousepulse.exe",
     [switch]$Measure,
+    [switch]$ExpectNoLogi,
     [ValidateRange(10,3600)][int]$Seconds = 60
 )
 $ErrorActionPreference = 'Stop'
@@ -123,8 +124,16 @@ try {
         if (![PulseTest]::IsWindowVisible($window) -or [PulseTest]::Width($window) -ne 360) { throw "Demo panel width $([PulseTest]::Width($window))" }
         [PulseTest]::CheckCorners($window)
         $panelHeight = [PulseTest]::Size($window,$false)
+        $hasLogi = $false
+        if (!$ExpectNoLogi) {
+            foreach ($id in 'ProgramFiles','ProgramFilesX86') {
+                $folder = [Environment]::GetFolderPath($id)
+                if ($folder -and (Test-Path -LiteralPath (Join-Path $folder 'LogiOptionsPlus/logioptionsplus.exe') -PathType Leaf)) { $hasLogi = $true }
+            }
+        }
         [PulseTest]::Click($window,75,120)
-        if (![PulseTest]::IsWindowVisible($window) -or [PulseTest]::Size($window,$false) -ne ($panelHeight + 36)) { throw 'Missing demo notice' }
+        $extra = if ($hasLogi) { 36 } else { 0 }
+        if (![PulseTest]::IsWindowVisible($window) -or [PulseTest]::Size($window,$false) -ne ($panelHeight + $extra)) { throw 'Unexpected mouse photo action' }
         [PulseTest]::Click($window,330,26)
         if ([PulseTest]::Width($window) -ne 470) { throw 'Gear action failed' }
         [PulseTest]::Click($window,274,90)
@@ -137,7 +146,16 @@ try {
         [PulseTest]::CheckCorners($window)
         [PulseTest]::Send($window,256,27,0)
         if ([PulseTest]::Width($window) -ne 470) { throw 'Cancel failed' }
-        [PulseTest]::Click($window,422,377)
+        $offset = if ($hasLogi) { 42 } else { 0 }
+        if ([PulseTest]::Size($window,$false) -ne (450 + $offset)) { throw 'Unexpected General rows' }
+        if ($hasLogi) { [PulseTest]::Click($window,422,377) }
+        # Optional rows above these two commands change their positions.
+        foreach ($row in 377,419) {
+            [PulseTest]::Click($window,300,($row + $offset))
+            if ([PulseTest]::Width($window) -ne 400) { throw 'Expected confirmation dialog' }
+            [PulseTest]::Send($window,256,27,0)
+        }
+        Write-Output "Photo and General checks passed. Options+ present: $hasLogi"
         [PulseTest]::Click($window,32,28)
         [PulseTest]::Click($window,150,228)
         [PulseTest]::Send($window,258,65,0)
