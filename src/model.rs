@@ -20,6 +20,7 @@ pub struct Settings {
     pub idle_secs: u32,
     pub paused: bool,
     pub autostart: bool,
+    pub open_logi_options: bool,
     pub warnings: Vec<u8>,
 }
 
@@ -32,6 +33,7 @@ impl Default for Settings {
             idle_secs: 30,
             paused: false,
             autostart: false,
+            open_logi_options: true,
             warnings: vec![20, 10],
         }
     }

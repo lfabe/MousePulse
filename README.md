@@ -22,6 +22,12 @@ Extract **MousePulse-portable-x64.zip** and run **MousePulse.exe**. The executab
 - **General** controls startup, language, mouse, pause, idle threshold, manual sensor DPI, warning percentages, battery cycles and history deletion. Enter a comma-separated list of thresholds or clear the field to disable warnings. Once crossed, each threshold is suppressed until a confirmed new cycle. Windows may suppress notifications.
 - Run `MousePulse.exe --demo` for an isolated synthetic preview. It uses the same renderer and formatter, skips input, hardware discovery, profile storage and startup changes. Changes last for the demo session only.
 
+## Open Logi Options+
+
+Click the mouse image in the panel or select it with Tab and press Enter. A highlight and arrow indicate the shortcut. To disable it, turn off **Settings → General → Open Logi Options+ on image click**. The preference applies to all mice and survives restarts.
+
+MousePulse checks the standard installation folders only when you activate the shortcut. If it cannot find Logi Options+, a note appears in the panel and tracking continues. Demo mode never starts external applications.
+
 ## Customize the panel and tooltip
 
 | On click | On hover |

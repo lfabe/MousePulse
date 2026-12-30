@@ -104,6 +104,13 @@ impl App {
                 t("Предупреждения", "Low battery alerts"),
                 Control::Text(alerts),
             ),
+            (
+                t(
+                    "Открывать Logi Options+ по клику на фото",
+                    "Open Logi Options+ on image click",
+                ),
+                Control::Switch(s.open_logi_options),
+            ),
             (t("Очистить историю", "Clear history"), Control::Delete),
         ];
         if let Some(d) = d.filter(|d| d.battery_supported && !d.shared) {
@@ -112,7 +119,7 @@ impl App {
             } else {
                 t("Заменил батарейку", "Replaced battery")
             };
-            v.options.insert(7, (title, Control::Navigate));
+            v.options.insert(8, (title, Control::Navigate));
         }
     }
     fn menu(&mut self) {
@@ -164,6 +171,7 @@ impl App {
             d.name.clone()
         };
         v.m650 = d.name.contains("M650 L");
+        v.open_logi_options = s.open_logi_options && !d.name.is_empty();
         v.connected = d.connected;
         v.connection = catalog::connection(d, ru, now);
         if s.paused {
@@ -391,8 +399,12 @@ impl App {
             }
             5 => self.ask(hwnd, Prompt::Dpi),
             6 => self.ask(hwnd, Prompt::Warnings),
-            7 if self.ui.v.options.len() > 8 => self.ask(hwnd, Prompt::Replace),
-            _ => self.ask(hwnd, Prompt::Clear),
+            7 => s.open_logi_options = !s.open_logi_options,
+            _ => match self.ui.v.options.get(i).map(|row| &row.1) {
+                Some(Control::Navigate) => self.ask(hwnd, Prompt::Replace),
+                Some(Control::Delete) => self.ask(hwnd, Prompt::Clear),
+                _ => {}
+            },
         }
     }
     pub fn activate(&mut self, hwnd: HWND, action: Action) {
@@ -402,6 +414,37 @@ impl App {
         let s = &mut self.state.settings;
         let d = self.state.devices.get_mut(&s.primary);
         match action {
+            OpenLogiOptions => {
+                if v.page == Page::Panel && v.open_logi_options && s.open_logi_options {
+                    let ru = v.ru;
+                    v.logi_notice = if self.store.is_none() {
+                        label(
+                            ru,
+                            "Запуск Logi Options+ отключён в демо",
+                            "Logi Options+ is disabled in demo mode",
+                        )
+                    } else {
+                        match logi::launch() {
+                            Ok(()) => {
+                                self.hide(hwnd);
+                                return;
+                            }
+                            Err(e) if e.kind() == std::io::ErrorKind::NotFound => label(
+                                ru,
+                                "Logi Options+ не найдена на этом ПК",
+                                "Logi Options+ was not found on this PC",
+                            ),
+                            Err(_) => label(
+                                ru,
+                                "Не удалось открыть Logi Options+",
+                                "Could not open Logi Options+",
+                            ),
+                        }
+                    };
+                    self.position(hwnd);
+                }
+                return;
+            }
             Settings => self.show(hwnd, Page::Settings),
             Panel | Done => self.show(hwnd, Page::Panel),
             Close => self.hide(hwnd),

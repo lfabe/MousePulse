@@ -62,11 +62,14 @@ public static class PulseTest {
         if(pid==id)PostThreadMessageW(thread,18,IntPtr.Zero,IntPtr.Zero);
     }
     public static int Width(IntPtr w){
+        return Size(w,true);
+    }
+    public static int Size(IntPtr w,bool width){
         var saved=SetThreadDpiAwarenessContext((IntPtr)(-4));
         Rect r;
         GetClientRect(w,out r);
         SetThreadDpiAwarenessContext(saved);
-        return (int)Math.Round(r.r*96.0/GetDpiForWindow(w));
+        return (int)Math.Round((width?r.r:r.b)*96.0/GetDpiForWindow(w));
     }
     public static void Click(IntPtr w,int x,int y){
         double scale=GetDpiForWindow(w)/96.0;
@@ -119,6 +122,9 @@ try {
     } else {
         if (![PulseTest]::IsWindowVisible($window) -or [PulseTest]::Width($window) -ne 360) { throw "Demo panel width $([PulseTest]::Width($window))" }
         [PulseTest]::CheckCorners($window)
+        $panelHeight = [PulseTest]::Size($window,$false)
+        [PulseTest]::Click($window,75,120)
+        if (![PulseTest]::IsWindowVisible($window) -or [PulseTest]::Size($window,$false) -ne ($panelHeight + 36)) { throw 'Missing demo notice' }
         [PulseTest]::Click($window,330,26)
         if ([PulseTest]::Width($window) -ne 470) { throw 'Gear action failed' }
         [PulseTest]::Click($window,274,90)
@@ -131,6 +137,7 @@ try {
         [PulseTest]::CheckCorners($window)
         [PulseTest]::Send($window,256,27,0)
         if ([PulseTest]::Width($window) -ne 470) { throw 'Cancel failed' }
+        [PulseTest]::Click($window,422,377)
         [PulseTest]::Click($window,32,28)
         [PulseTest]::Click($window,150,228)
         [PulseTest]::Send($window,258,65,0)
@@ -142,6 +149,8 @@ try {
         Start-Sleep -Milliseconds 400
         [PulseTest]::Send($window,32769,0,1024)
         if (![PulseTest]::IsWindowVisible($window) -or [PulseTest]::Width($window) -ne 360) { throw 'Tray callback failed' }
+        [PulseTest]::Click($window,75,120)
+        if (![PulseTest]::IsWindowVisible($window) -or [PulseTest]::Size($window,$false) -ne $panelHeight) { throw 'Disabled mouse photo is still clickable' }
         [PulseTest]::Send($window,32769,0,123)
         if ([PulseTest]::Width($window) -ne 280) { throw 'Tray menu failed' }
         [PulseTest]::CheckCorners($window)

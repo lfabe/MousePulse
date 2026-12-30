@@ -107,6 +107,7 @@ impl App {
     pub fn show(&mut self, hwnd: HWND, page: Page) {
         let tip = page == Page::Tip;
         self.ui.v.page = page;
+        self.ui.v.logi_notice.clear();
         self.ui.v.focus = None;
         self.ui.v.hot = None;
         self.ui.v.scroll = 0;
@@ -227,10 +228,10 @@ impl App {
         }
     }
     pub fn pointer(&mut self, hwnd: HWND, msg: u32, l: LPARAM) {
-        let logic = |x: i16| (i32::from(x) * 96) / self.ui.dpi.max(1) as i32;
-        let x = logic(l as i16);
-        let y = logic((l >> 16) as i16);
-        let over = self.ui.layout.hit(x, y);
+        let x = i32::from(l as i16);
+        let y = i32::from((l >> 16) as i16);
+        let over = self.ui.hit_at_pixel(x, y);
+        let y = self.ui.logical(y);
         match msg {
             WM_LBUTTONDOWN => {
                 self.ui.v.keyboard_focus = false;
@@ -305,6 +306,13 @@ impl App {
     }
 }
 impl Ui {
+    fn logical(&self, pixel: i32) -> i32 {
+        pixel * 96 / self.dpi.max(1) as i32
+    }
+    pub fn hit_at_pixel(&self, x: i32, y: i32) -> Option<Action> {
+        self.layout.hit(self.logical(x), self.logical(y))
+    }
+
     fn hot_changed(&mut self, value: Option<Action>) -> bool {
         if self.v.hot == value {
             return false;

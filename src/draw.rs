@@ -133,6 +133,14 @@ impl Canvas {
         if !v.m650 || !self.photo() {
             self.neutral();
         }
+        if v.open_logi_options
+            && (v.hot == Some(Action::OpenLogiOptions)
+                || (v.keyboard_focus && v.focus == Some(Action::OpenLogiOptions)))
+        {
+            // Keep the shortcut indicator clear of the device silhouette.
+            self.line(111., 81., 122., 70., 1.8, p.accent);
+            self.strip(&[(112., 70.), (122., 70.), (122., 80.)], 1.8, p.accent);
+        }
         self.text(&v.model, 148, 75, 197, 19, BOLD, p.fg, LEFT);
         self.dot(
             153.,
@@ -163,6 +171,13 @@ impl Canvas {
                 }
             };
             self.gradient([151., 154., 1.92 * level.min(100) as f32, 10.], 5., a, b);
+        }
+        if !v.logi_notice.is_empty() {
+            self.fill([15., 186., 330., 30.], 8., p.active);
+            self.arc((31., 201.), 7., 0., 360., 1.4, p.accent);
+            self.dot(31., 198., 1., p.accent);
+            self.line(31., 201., 31., 204., 1.5, p.accent);
+            self.text(&v.logi_notice, 47, 201, 290, 14, SEMI, p.fg, LEFT);
         }
         self.clip(l);
         let mut top = l.top - l.scroll;

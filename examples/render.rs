@@ -97,6 +97,7 @@ fn main() {
         model: d.name.clone(),
         connected: d.connected,
         m650: true,
+        open_logi_options: true,
         connection: d.connection.clone(),
         level: d.level,
         charge: catalog::level(d, true),
@@ -109,6 +110,12 @@ fn main() {
     std::fs::create_dir_all("target").unwrap();
     save("panel", &v, 192, 720);
     save("panel-100", &v, 96, 720);
+    v.hot = Some(Action::OpenLogiOptions);
+    save("panel-logi", &v, 96, 720);
+    v.hot = None;
+    v.logi_notice = "Logi Options+ не найдена на этом ПК".into();
+    save("panel-missing", &v, 96, 720);
+    v.logi_notice.clear();
     v.page = Page::Tip;
     save("tip", &v, 192, 720);
     let long_name = View {
@@ -163,6 +170,10 @@ fn main() {
         (
             "Low battery alerts".into(),
             Control::Text("20%, 10%".into()),
+        ),
+        (
+            "Open Logi Options+ on image click".into(),
+            Control::Switch(true),
         ),
         ("Replaced battery".into(), Control::Navigate),
         ("Clear history".into(), Control::Delete),

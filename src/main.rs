@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod controller;
+mod logi;
 mod runtime;
 mod tray;
 mod window;
@@ -232,6 +233,16 @@ impl App {
                     self.hide(hwnd)
                 }
                 WM_CLOSE => self.hide(hwnd),
+                WM_SETCURSOR if self.ui.v.page == Page::Panel && self.ui.v.open_logi_options => {
+                    let mut point = cursor();
+                    if ScreenToClient(hwnd, &mut point) != 0
+                        && self.ui.hit_at_pixel(point.x, point.y) == Some(Action::OpenLogiOptions)
+                    {
+                        SetCursor(LoadCursorW(null_mut(), IDC_HAND));
+                        return Some(1);
+                    }
+                    return None;
+                }
                 WM_MOUSEWHEEL => {
                     self.ui.v.scroll -= i32::from((w >> 16) as i16) * 75 / 120;
                     self.position(hwnd);

@@ -138,6 +138,25 @@ mod tests {
     }
 
     #[test]
+    fn upgrade_enables_photo_shortcut_and_remembers_opt_out() -> Result<()> {
+        let mut db = memory();
+        db.db.execute(
+            "INSERT INTO settings VALUES (1, ?1)",
+            [r#"{"theme":"dark","autostart":true,"idle_secs":45}"#],
+        )?;
+        let mut state = db.load()?;
+        assert!(state.settings.open_logi_options);
+        state.settings.open_logi_options = false;
+        db.save(&state)?;
+        let saved = db.load()?.settings;
+        assert!(!saved.open_logi_options);
+        assert_eq!(saved.theme, "dark");
+        assert!(saved.autostart);
+        assert_eq!(saved.idle_secs, 45);
+        Ok(())
+    }
+
+    #[test]
     fn restore_independent_tabs_and_hidden_history_and_theme() -> Result<()> {
         let mut db = memory();
         assert!(db.load()?.devices.is_empty());

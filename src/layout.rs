@@ -13,6 +13,7 @@ pub enum Page {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Action {
     Settings,
+    OpenLogiOptions,
     Panel,
     Done,
     Close,
@@ -92,6 +93,8 @@ pub struct View {
     // Panel, Tip
     pub model: String,
     pub m650: bool,
+    pub open_logi_options: bool,
+    pub logi_notice: String,
     pub connected: bool,
     pub connection: String,
     pub level: Option<u8>,
@@ -243,9 +246,13 @@ pub fn measure(v: &View, max_height: i32) -> Layout {
             l.width = 360;
             let items =
                 30 * v.rows.len() as i32 + 11 * v.rows.iter().filter(|r| r.divider).count() as i32;
-            l.height = (191 + items + if items > 0 { 10 } else { 0 }).min(max_height);
+            let notice = if v.logi_notice.is_empty() { 0 } else { 36 };
+            l.height = (191 + notice + items + if items > 0 { 10 } else { 0 }).min(max_height);
             l.add(Settings, 311, 6, 39, 40);
-            l.list(v, 186, l.height - 15, items);
+            if v.open_logi_options {
+                l.add(OpenLogiOptions, 14, 57, 122, 128);
+            }
+            l.list(v, 186 + notice, l.height - 15, items);
         }
         Page::Tip => {
             l.width = v
@@ -377,6 +384,26 @@ mod tests {
                 assert_eq!(y + h, layout.bottom);
             }
         }
+    }
+
+    #[test]
+    fn image_action_stays_inside_the_panel_and_can_be_disabled() {
+        let mut v = View::default();
+        assert_eq!(measure(&v, 640).hit(76, 118), None);
+        v.open_logi_options = true;
+        let panel = measure(&v, 640);
+        assert_eq!(panel.hit(76, 118), Some(Action::OpenLogiOptions));
+        assert_eq!(panel.hit(170, 118), None);
+        assert_eq!(panel.hit(76, 190), None);
+        assert_eq!(panel.hit(76, 42), None);
+        assert_eq!(panel.hit(330, 26), Some(Action::Settings));
+        v.logi_notice = "Logi Options+ not found".into();
+        let notice = measure(&v, 640);
+        assert_eq!(notice.height, panel.height + 36);
+        assert_eq!(notice.top, panel.top + 36);
+        assert_eq!(notice.hit(330, 26), Some(Action::Settings));
+        v.page = Page::Tip;
+        assert_eq!(measure(&v, 640).hit(76, 118), None);
     }
 
     #[test]
