@@ -1,0 +1,40 @@
+name: Windows x64
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stable Rust with MSVC
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile default --component clippy,rustfmt,rust-docs
+          rustup default stable-x86_64-pc-windows-msvc
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo run --locked --example render
+      - name: Release, notices, portable ZIP and user installer
+        run: ./scripts/package.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MousePulse-Windows-x64
+          path: |
+            dist/MousePulse.exe
+            dist/MousePulse-portable-x64.zip
+            dist/MousePulse-Setup.exe
+            dist/SHA256SUMS.txt
+            dist/THIRD-PARTY.txt
+          if-no-files-found: error

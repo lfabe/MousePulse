@@ -1,0 +1,39 @@
+[package]
+name = "mousepulse"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Local Windows tray battery monitor and mouse activity counters"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+rusqlite = { version = "0.34", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows-numerics = "0.3"
+
+[dependencies.windows]
+version = "0.62.2"
+features = [
+ "Win32_Graphics_Direct2D_Common", "Win32_Graphics_DirectWrite",
+ "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi",
+]
+
+[dependencies.windows-sys]
+version = "0.61.2"
+features = [
+ "Win32_Foundation", "Win32_Security", "Win32_Devices_HumanInterfaceDevice",
+ "Win32_Devices_Bluetooth", "Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Properties",
+ "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Threading", "Win32_System_Com",
+ "Win32_System_SystemInformation", "Win32_System_LibraryLoader", "Win32_System_Registry",
+ "Win32_System_RemoteDesktop", "Win32_System_Power", "Win32_Graphics_GdiPlus",
+ "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_UI_Shell", "Win32_UI_HiDpi",
+ "Win32_UI_Input", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility"
+]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
