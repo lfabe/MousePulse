@@ -10,9 +10,9 @@ Test host was Windows x64 with a Signature M650 L on a Logi Bolt USB receiver, a
 | Side controls | Back (0x0053) and Forward (0x0056) returned identical six-byte reporting fields before and after a successful battery, DPI and firmware poll. This does not verify the actions assigned by the Options+ UI. |
 | Tray application | Isolated release runs observed separate Raw Input aggregates and confirmed that battery and DPI readings reached the tray application. SQLite quick_check returned ok. |
 | Interface | Live demo at 96 DPI. Checked the panel, theme controls, General, idle threshold dialog, cancel, search, Esc, tray menu and clean exit without creating a demo database. DWM reported the requested round corner preference across five views. The tray icon remained available after simulating TaskbarCreated. |
-| Rendering | 21 offscreen frames at 96, 120, 144 and 192 DPI, including light and dark themes, a short display, selected input, a long search string, a long model name and the panel and General with and without Options+. All four corners of each frame were checked for a second painted outline. The PNGs contain only the application surface. Windows adds clipping, the border and the shadow on screen. |
+| Rendering | 21 test frames at 96, 120, 144 and 192 DPI cover both themes, a short display, selected input, long text and panels with and without Options+. The renderer also produces five README screenshots per language at 192 DPI. It checks all four corners for a second painted outline. Windows adds clipping, the border and the shadow on screen. |
 | Logi Options+ shortcut | Tests cover an empty directory, an agent alone, presence and removal of the desktop app, pointer and keyboard targets, conditional settings rows and saved preferences. The smoke test checks the photo, General and the two adjacent confirmation dialogs in demo mode. It cancels both dialogs. |
-| Distribution | Stable Rust 1.91.0, MSVC x64, Windows SDK. The application imports only Windows libraries. NSIS is a 32-bit bootstrapper carrying the x64 program. Launching the installer and uninstaller on the host was outside this check. |
+| Distribution | Stable Rust 1.91.0, MSVC x64, Windows SDK. NSIS is a 32-bit bootstrapper carrying the x64 program. Tested per-user installation and updates through v0.1.2. The installed EXE matched the release checksum. The existing settings, history and startup entry survived the updates. Uninstallation still needs a clean-account test. |
 
 ## Measurements
 
@@ -36,7 +36,9 @@ pwsh -NoProfile -File scripts/smoke.ps1
 pwsh -NoProfile -File scripts/smoke.ps1 -Measure -Seconds 60
 ```
 
-The probe sends read-only queries. Move the mouse before running it. The two smoke commands open MousePulse on the interactive desktop. The former uses demo data. The latter uses actual input in an isolated profile. Neither changes the system theme or restarts Explorer.
+The renderer uses the built-in demo profile. It writes localized images to `target/screenshots/en/` and `target/screenshots/ru/`. Review both sets and copy them into the corresponding folders in `docs/screenshots/` when updating the guides.
+
+The probe sends read-only queries. Move the mouse before running it. The two smoke commands open MousePulse on the interactive desktop. The former uses demo data. The latter uses actual input in an isolated profile. Exit the regular tray instance before using `-Measure`. Neither changes the system theme or restarts Explorer.
 
 ## Ручные проверки на оборудовании
 

@@ -1,85 +1,125 @@
-# MousePulse
+<h1 align="center">
+  <img src="docs/mousepulse.png" width="64" height="64" alt=""><br>
+  MousePulse
+</h1>
 
-[Русский](README.ru.md) · [Download for Windows x64](https://github.com/lfabe/MousePulse/releases/latest) · [Verification & limits](docs/verification.md)
+<p align="center">
+  See your mouse’s battery level and estimated time left in the Windows 11 system tray.<br>
+  Track active time, clicks, scrolling and distance. Your history stays on your PC.
+</p>
 
-A Windows 11 x64 tray utility for mouse battery level, active time, clicks, wheel steps and estimated distance. Rust, native Win32, SQLite. Runs as a standard user. No driver, WebView, cloud account or network connection at runtime.
+<p align="center">
+  <strong><a href="https://github.com/lfabe/MousePulse/releases/latest">Download for Windows x64</a></strong>
+  &nbsp; · &nbsp; <a href="README.ru.md" lang="ru">Русский</a>
+  &nbsp; · &nbsp; <a href="https://github.com/lfabe/MousePulse/issues">Report an issue</a>
+</p>
 
-| Dark theme · Русский | Light theme · English |
+<p align="center">
+  <img src="docs/screenshots/en/panel-dark.png" width="360" alt="Dark panel showing 75% charge, 126 days on this battery and an estimated 10 months left">
+  &nbsp;
+  <img src="docs/screenshots/en/panel-light.png" width="360" alt="Light panel showing today's active time, 1,842 clicks, 526 scroll steps and 32.6 metres of travel">
+</p>
+
+<p align="center"><em>Two ways to set up the same panel, shown with demo data.</em></p>
+
+## Get started
+
+MousePulse runs on **Windows 11 x64** without administrator rights, a custom driver or an account. It works offline.
+
+| Download | How to use it |
 | --- | --- |
-| <img src="docs/panel.png" width="360" alt="Dark panel for a Logitech M650 L"> | <img src="docs/panel-light.png" width="360" alt="Light panel with English labels"> |
+| [Installer](https://github.com/lfabe/MousePulse/releases/latest/download/MousePulse-Setup.exe) | Run the installer for the current Windows user. It adds a Start menu shortcut. |
+| [Portable ZIP](https://github.com/lfabe/MousePulse/releases/latest/download/MousePulse-portable-x64.zip) | Extract the archive and run `MousePulse.exe`. Only the EXE is required. |
 
-Screenshots use the built-in demo profile. Hover over the tray icon for a quick summary, or click it for the full panel.
+Both builds are unsigned. [SHA-256 checksums](https://github.com/lfabe/MousePulse/releases/latest/download/SHA256SUMS.txt) cover both downloads and the EXE inside the ZIP. Before updating, right-click the tray icon and choose **Quit**. Your settings and history carry over.
 
-<img src="docs/tip.png" width="216" alt="Hover preview of battery life and daily mouse activity">
+1. **Move your mouse** to trigger the first battery check. If the tray icon is hidden, open the overflow menu next to the clock.
+2. **Hover** for a quick summary, **click** for the full panel or **right-click** to choose a mouse, pause tracking or quit.
+3. **Switch to English** if the app opens in Russian. Click the gear, choose the sliders icon to the right of the tabs, then click the third row to change the language.
 
-## Start
+<p align="center">
+  <img src="docs/screenshots/en/tooltip.png" width="240" alt="Tray tooltip showing charge, estimated time left, today's active time, clicks and distance">
+</p>
 
-Extract **MousePulse-portable-x64.zip** and run **MousePulse.exe**. The executable is self-contained. Alternatively run **MousePulse-Setup.exe** to install in `%LOCALAPPDATA%\Programs\MousePulse` with a Start menu shortcut. Close running copies before updating. The builds are unsigned.
+To try the interface without reading a device or touching your history, run `MousePulse.exe --demo`.
 
-- Move the mouse once to trigger the first power query. Check the hidden icons area if the icon is missing. Mint means 31–100%, amber 11–30%, red 0–10%. A mouse outline means no percentage. A red slash indicates an offline source.
-- Hover to see the compact summary. Click to toggle the panel. Press Esc or click outside to dismiss it. Right-click for device selection, settings, pause or exit.
-- Use the gear to edit **On click** and **On hover** independently. The charge stays in the header. Drag the six dots to reorder or use Ctrl+↑/↓. Tab, arrows, Space, Enter, PgUp/PgDn, Home/End and Ctrl+F are available. Reset affects the current tab. Hiding a row preserves its history.
-- **General** controls startup, language, mouse, pause, idle threshold, manual sensor DPI, warning percentages, battery cycles and history deletion. Enter a comma-separated list of thresholds or clear the field to disable warnings. Once crossed, each threshold is suppressed until a confirmed new cycle. Windows may suppress notifications.
-- Run `MousePulse.exe --demo` for an isolated synthetic preview. It uses the same renderer and formatter, skips input, hardware discovery, profile storage and startup changes. Changes last for the demo session only.
+## Mouse support
 
-## Open Logi Options+
-
-Click the mouse image in the panel or select it with Tab and press Enter. A highlight and arrow indicate the shortcut. To disable it, turn off **Settings → General → Open Logi Options+ on image click**. The preference applies to all mice and survives restarts.
-
-If MousePulse cannot find Logi Options+ in the standard installation folders, the image is inactive and the switch is hidden. Reopen the panel or General after installing or removing Logi Options+. MousePulse remembers your preference across reinstalls. Demo mode never starts external applications.
-
-## Customize the panel and tooltip
-
-| On click | On hover |
+| Device or connection | What to expect |
 | --- | --- |
-| <img src="docs/settings.png" width="375" alt="Choose and reorder panel metrics"> | <img src="docs/settings-ru-light.png" width="375" alt="Choose tooltip metrics in light mode"> |
+| **Logitech Signature M650 L · Logi Bolt** | Battery percentage, DPI, firmware and activity tested on a Bolt receiver (046D:C548) with Logi Options+ running. |
+| Other mice on the same receiver model | Available readings depend on the HID++ features the mouse exposes. Other models and multi-mouse pairing still need hardware testing. |
+| Bluetooth LE | Battery readings require an accessible standard Battery Service. Tested with simulated data only. |
+| Other USB and HID mice | Activity tracking only, where Windows provides mouse events through Raw Input. |
 
-The previews show the client area. Windows 11 adds rounded corners, a border and a shadow on screen.
+If several mice share one input stream, MousePulse counts activity once for the receiver. It can still display individual battery readings. The tray icon is mint above 30%, amber at 11–30% and red at 10% or below. A mouse outline means the percentage is unknown. A red slash marks a disconnected source.
 
-## Hardware
+**Logi Options+ is optional.** If you installed it in a standard location, click the mouse image to open it. Turn this off in **Settings → General → Open Logi Options+ on image click**. If the app is absent, the image is inactive and the switch is hidden. Reopen the panel or **General** after installing or removing Options+. MousePulse leaves button assignments, sensitivity, profiles and pairing unchanged.
 
-| Connection | Evidence and limits |
-| --- | --- |
-| Logitech Signature M650 L, Bolt 046D:C548 | Tested locally with Options+ running. HID++ 0x1004 returned a percentage, 0x2201 returned DPI and 0x0003 returned firmware. Back/Forward reporting values matched before and after a diagnostic poll. |
-| Other mice paired with C548 | Capability detection, including a fallback to 0x1000. Qualitative battery levels remain words. Other models and simultaneous pairing need physical validation. |
-| Bluetooth LE | Implemented for accessible Battery Service 0x180F and Battery Level 0x2A19, matching the Windows device container. Tested with fixtures only. Access, caching and support depend on Windows and the mouse. |
-| Other USB/HID mice | Raw Input counters are available where Windows exposes a mouse collection. A second source was observed in testing. There is no generic USB charge estimate. |
+## Choose what you see
 
-The background reader uses shared, overlapped handles to both vendor collections. It sends short information requests and accepts short and long replies. The receiver inventory checks six slots. HID++ 2.0 uses software ID 0xD. No button assignments, notification flags, profiles, sensitivity or pairing settings are written. The optional console probe reads two additional button reporting fields. The small transport implements just these reads directly. [openlogi-hidpp](https://docs.rs/openlogi-hidpp/latest/hidpp/) was considered for the protocol layer.
+Click the gear and choose **On click** for the panel or **On hover** for the tooltip. Each mouse has its own two lists. For example, keep battery history in the panel and show the forecast and today’s activity in the tooltip.
 
-Battery reads follow activity, typically once every ten minutes, with a shorter retry after a missing measurement. An idle mouse is never polled on a repeating timer. A resumed session or a long input gap makes the next movement eligible. A missing answer retains the previous value. Its age appears after 15 minutes or on disconnect. Receiver presence alone cannot prove that a sleeping mouse is online.
+<p align="center">
+  <img src="docs/screenshots/en/on-click.png" width="360" alt="On click settings in dark mode with five selected metrics and drag handles">
+  &nbsp;
+  <img src="docs/screenshots/en/on-hover.png" width="360" alt="On hover settings in light mode with four selected metrics for the tooltip">
+</p>
 
-A known shared Bolt stream is counted once under the receiver. Individual paired devices retain their own power data. Windows can omit notifications when pairings change behind a connected receiver. Until rediscovery, attribution may reflect the previous pairing. For devices with missing or duplicate serials, moving ports or swapping identical models can change the identity. See [verification notes](docs/verification.md).
+- Drag a row by its six dots or use **Ctrl + ↑ / ↓** to move it. Press **Ctrl + F** to search. **Reset selection** affects only the current tab. Hiding a metric keeps its history.
+- Choose **Dark** or **Light**, or select **Auto** to follow the Windows theme. Under **General**, choose your primary mouse, enable **Start with Windows** or adjust the idle threshold.
+- Set **Low battery alerts** to a list such as `20, 10`. Each threshold triggers at most once per battery cycle. Crossing several thresholds in one reading produces a single alert. Clear the field to turn alerts off.
 
 ## How the numbers work
 
-- A monotonic difference between successive actions on the same source is counted in full if it is at most 30 seconds by default. Longer gaps count as zero. No tail is added. Local midnight splits an interval. Lock, sleep, pause, removal, exit and a confirmed battery change break the series. The database stores milliseconds.
-- Clicks count button-down transitions for five buttons. Vertical wheel fractions accumulate separately in each direction, 120 units per step. Relative movement is converted to metres using confirmed DPI or a manual value. Uncalibrated samples cannot be reconstructed. A ≥ prefix marks partial coverage. Averages include all observed calendar days, or accumulated active hours for the hourly click rate.
-- Confirm a replacement or recharge in General. Today's change starts at confirmation, preserving today's totals. A past date uses already recorded data from local midnight. Leave an unknown date empty for “since observation”. A jump in charge never resets activity.
-- The estimate uses the last percentage per local day of this cycle over a 180-day lookback. It requires at least three new lows over at least 14 days and a measurement within seven days. A median of pairwise discharge rates at least seven days apart limits the effect of steps. Isolated outliers are removed. A rise of 5 points or a drop of 10 points within a week restarts trend collection. The percentage divided by a positive daily rate gives days left. Estimates of 60 days or more use 30.4375-day months. Insufficient history shows “Collecting data”. Weekly and monthly drains require both endpoints.
+**Battery life.** After changing the battery, choose **General → Replaced battery**. For a rechargeable device, use **Charged battery**. If you don't know the date, leave it blank. A jump in charge never resets the counters by itself.
 
-## Privacy
+**Why does it say “Collecting data”?** MousePulse needs at least 14 days of readings, three new lows in the current cycle and a reading from the past seven days. A mouse that reports only broad battery levels cannot provide a percentage-based forecast.
 
-The portable and installed builds share `%LOCALAPPDATA%\MousePulse\history.sqlite3`. The directory also holds an instance lock. Device profiles, preferences, aggregate day/cycle counters, charge samples and last-event timestamps stay local. No keyboard monitoring, coordinates, paths of motion, window titles, app lists or per-action logs. The window accepts normal local text input for search and settings. SQLite is unencrypted. Transactions flush changed days about once a minute, on preference changes, suspend and orderly exit. A crash can lose the last unflushed interval.
+<details>
+<summary>Battery polling and forecast calculation</summary>
 
-History deletion requires confirmation and clears all device histories while retaining preferences. Uninstall leaves local data intact. For complete removal, exit MousePulse, disable startup and remove the data directory. Startup is a per-user `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MousePulse` value.
+While you use the mouse, MousePulse typically checks the battery once every ten minutes. A missed reading keeps the last value and allows an earlier retry. After 15 minutes or a disconnect, the panel shows the age of the reading.
 
-## Build on Windows
+The forecast uses the last percentage recorded each day in the current cycle, looking back up to 180 days. It filters isolated spikes, then estimates the daily discharge rate from the median of rates between readings at least seven days apart. The trend resets if the charge rises by at least five percentage points, or if it falls by at least ten points within seven days. The estimate divides the current percentage by the daily rate. Results of 60 days or more appear in months.
 
-Use stable Rust for x64 MSVC, Visual Studio C++ Build Tools, a Windows SDK with rc.exe and PowerShell 7. The verified compiler was Rust 1.91.0. Set `RC` to the SDK resource compiler if installed outside the standard location.
+</details>
+
+<details>
+<summary>Active time, clicks, scrolling and distance</summary>
+
+- **Active time** adds intervals between consecutive events from the same mouse. With the default 30-second threshold, a 12-second gap counts in full and a 45-second gap adds nothing. Locking the PC, sleep and pausing end the current sequence.
+- **Clicks** count presses of five buttons. MousePulse accumulates partial vertical scroll steps separately for each direction.
+- **Distance** estimates physical travel from relative motion and sensor DPI. If automatic DPI detection is unavailable, set **General → Manual DPI**. Calibration applies to future movement. A ≥ sign means some earlier movement could not be converted.
+
+</details>
+
+## Privacy and storage
+
+MousePulse stores daily totals, battery readings, device profiles, preferences and the time of the last activity. It does not log keystrokes, cursor coordinates, movement paths, window titles or individual clicks.
+
+The installer and portable build share an unencrypted SQLite database at `%LOCALAPPDATA%\MousePulse\history.sqlite3`. Quit the app before copying it for backup. **General → Clear history** deletes history for all mice after confirmation. Your preferences stay in place. Uninstalling leaves the data folder intact.
+
+## Build and contribute
+
+Use stable Rust for x64 MSVC with `rustfmt`, `clippy` and `rust-docs`, Visual Studio C++ Build Tools, the Windows SDK and PowerShell 7. If the SDK is in a custom location, set `RC` to the path of `rc.exe`.
 
 ```powershell
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-cargo build --release --locked
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --release
 .\target\release\mousepulse.exe --demo
 ```
 
-Run `pwsh -NoProfile -File scripts/package.ps1` for the complete **dist** directory. The script needs the Rust documentation component for bundled notices and downloads a hash-pinned NSIS 3.13 compiler into target on first use. It checks the portable payload against the EXE and writes SHA256SUMS.txt. GitHub Actions builds artifacts without publishing a release. Run `cargo run --example render` for offscreen previews or `cargo run --example probe` for an explicit read-only hardware check.
+Run `pwsh -NoProfile -File scripts/package.ps1` to create the installer, portable archive, checksums and dependency notices in `dist`. On first use it downloads NSIS and verifies its SHA-256 checksum.
 
-## Project map and licensing
+[Windows CI](https://github.com/lfabe/MousePulse/actions/workflows/windows.yml) · [Test results and limitations](docs/verification.md)
 
-The model, storage and metric catalogue are in `src/model.rs`, `src/storage.rs`, `src/catalog.rs`. Device providers live in `src/hardware/`. The tray, message loop and UI are independent of the underlying battery transport.
+For a [bug report](https://github.com/lfabe/MousePulse/issues/new), include your MousePulse version, Windows version, mouse model, connection type and steps to reproduce. Please omit serial numbers, device identifiers and your history database.
 
-Original code is [MIT](LICENSE). The owner supplied M650L.png for distribution with MousePulse. The illustration and third-party marks are excluded from the code license. The release includes THIRD-PARTY.txt. The installer uses NSIS with zlib compression, copyright 1999–2026 NSIS contributors. MousePulse is independent of Logitech.
+## License
+
+The code and documentation are licensed under [MIT](LICENSE). The M650 L illustration is distributed with MousePulse by permission and is excluded from the MIT license. Third-party notices ship with the binaries.
+
+MousePulse is an independent project and is not affiliated with Logitech.

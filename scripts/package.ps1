@@ -34,9 +34,26 @@ try {
     }
     $docs = 'README.md','README.ru.md','LICENSE'
     foreach ($file in $docs) { Copy-Item -LiteralPath $file -Destination 'dist' }
-    $previews = 'panel.png','panel-light.png','settings.png','settings-ru-light.png','tip.png','verification.md'
-    [void][IO.Directory]::CreateDirectory((Join-Path $root 'dist/docs'))
-    foreach ($file in $previews) { Copy-Item -LiteralPath "docs/$file" -Destination 'dist/docs' }
+    # Include only the images used by the localized guides.
+    $previews = @('mousepulse.png','verification.md')
+    foreach ($lang in 'en','ru') {
+        $images = foreach ($name in 'panel-dark','panel-light','tooltip','on-click','on-hover') {
+            "screenshots/$lang/$name.png"
+        }
+        $guide = if ($lang -eq 'en') { 'README.md' } else { 'README.ru.md' }
+        $references = [regex]::Matches((Get-Content -Raw -LiteralPath $guide), 'src="docs/([^"]+)"')
+        $paths = @($references | ForEach-Object { $_.Groups[1].Value })
+        $expected = @('mousepulse.png') + $images
+        if (Compare-Object -CaseSensitive -ReferenceObject $expected -DifferenceObject $paths) {
+            throw "Check the screenshot language and paths in $guide"
+        }
+        $previews += $images
+    }
+    foreach ($file in $previews) {
+        $destination = Join-Path $root "dist/docs/$file"
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $destination))
+        Copy-Item -LiteralPath "docs/$file" -Destination $destination
+    }
     & "$root/installer/build.ps1"
     $files = @('MousePulse.exe','THIRD-PARTY.txt') + $docs + @($previews | ForEach-Object { "docs/$_" })
     $zip = 'dist/MousePulse-portable-x64.zip'

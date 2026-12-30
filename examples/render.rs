@@ -2,7 +2,7 @@
 use mousepulse::{
     catalog, draw,
     layout::{self, Action, Control, Page, View},
-    model::State,
+    model::{Device, State},
 };
 use std::ptr::{null, null_mut};
 use windows_sys::{
@@ -87,10 +87,70 @@ fn save(name: &str, view: &View, dpi: u32, max_height: i32) {
     );
 }
 
+/// Generate the five README views with localized labels, values and tooltip.
+fn readme_frames(device: &Device, now: i64, ru: bool) {
+    let lang = if ru { "ru" } else { "en" };
+    let folder = format!("screenshots/{lang}");
+    std::fs::create_dir_all(format!("target/{folder}")).unwrap();
+    let capture = |name: &str, v: &View| save(&format!("{folder}/{name}"), v, 192, 720);
+
+    let mut d = device.clone();
+    d.hover = [
+        "remaining",
+        "active_today",
+        "clicks_today",
+        "distance_today",
+    ]
+    .map(String::from)
+    .into();
+    let mut v = View {
+        ru,
+        model: d.name.clone(),
+        connected: d.connected,
+        m650: true,
+        connection: catalog::connection(&d, ru, now),
+        level: d.level,
+        charge: catalog::level(&d, ru),
+        rows: catalog::panel(&d, ru, now),
+        ..Default::default()
+    };
+    capture("panel-dark", &v);
+    v.page = Page::Settings;
+    v.items = catalog::list(&d, false, ru, "");
+    v.selected = catalog::selected_count(&d, false);
+    capture("on-click", &v);
+
+    v.light = true;
+    v.theme = 1;
+    v.hover = true;
+    v.items = catalog::list(&d, true, ru, "");
+    v.selected = catalog::selected_count(&d, true);
+    capture("on-hover", &v);
+    v.page = Page::Tip;
+    v.lines = catalog::tooltip(&d, ru, now);
+    capture("tooltip", &v);
+
+    d.panel = [
+        "remaining",
+        "active_today",
+        "clicks_today",
+        "wheel_today",
+        "distance_today",
+    ]
+    .map(String::from)
+    .into();
+    v.page = Page::Panel;
+    v.rows = catalog::panel(&d, ru, now);
+    capture("panel-light", &v);
+}
+
 fn main() {
     let now = 1_790_000_000_000;
     let demo = State::demo(now);
     let d = &demo.devices["demo"];
+    for ru in [false, true] {
+        readme_frames(d, now, ru);
+    }
     let mut v = View {
         ru: true,
         theme: 2,
